@@ -1,0 +1,59 @@
+{
+  "name": "Error Alerts",
+  "nodes": [
+    {
+      "id": "2bebe3b1-d2e5-44e6-a2fe-efe678293427",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "049a51f3-a042-4993-9448-cc6d9575cbaf",
+      "name": "Email Alert",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        280,
+        300
+      ],
+      "parameters": {
+        "sendTo": "admin@example.com",
+        "subject": "=⚠️ {{ $json.workflow?.name }}: problem at {{ $json.execution?.lastNodeExecuted || 'the trigger' }}",
+        "emailType": "text",
+        "message": "=Workflow: {{ $json.workflow?.name }}\nStep: {{ $json.execution?.lastNodeExecuted || 'Trigger' }}\nWhat went wrong: {{ String($json.execution?.error?.message || $json.trigger?.error?.message || 'No details given').replace(/ \\[line \\d+\\]$/, '') }}\n\n{{ !$json.execution?.url ? 'The trigger stopped working, so nothing new is being picked up. Open the workflow in n8n and reconnect the account on its trigger.' : 'Open the run: ' + $json.execution.url + ($json.execution?.lastNodeExecuted === 'Report Failed Emails' ? '' : '\\nOnce the cause is fixed, click Retry there to finish it.') + (['Find Lead', 'Stop Sequence'].includes($json.execution?.lastNodeExecuted) ? '\\nDo this soon: until then, the lead who replied or booked will keep getting follow-up emails.' : '') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Gmail - PLACEHOLDER"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Email Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Lagos"
+  },
+  "pinData": {}
+}
